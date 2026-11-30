@@ -168,7 +168,14 @@ Notes:
   to preview it, and `?previewLive=off` to clear it.
 - Sermon pages (`/sermons/<branch>/...`) and the CMS hosts (`media.`,
   `dashboard.`, `calendar.`, `analytics.hopejc.org`) are proxied to the Worker
-  by `vercel.json` rewrites, so they are never stale.
+  by `vercel.json` rewrites, so they are never stale. Sermon pages carry the
+  site's own header and footer (2026-11-30): the build writes the pre-rendered
+  header, footer and head styles to `dist/chrome/sermons.json` and
+  `events.json` (`scripts/postbuild-chrome.mjs`), and builds `src/chrome.jsx`
+  on its own to `/assets/site-chrome.js` (`vite.chrome.config.js`), which runs
+  the same `SiteHeader` and `Footer` there. The Worker fetches
+  `hopejc.org/chrome/sermons.json`, so a header change reaches those pages with
+  the next site deploy. Keep the file names: the Worker links them by name.
 - `VITE_CMS_ORIGIN` overrides `https://media.hopejc.org` for local testing
   (This Week included).
 - Add `?previewBanner` to see the announcement outside its window, or

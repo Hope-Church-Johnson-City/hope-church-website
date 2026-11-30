@@ -84,3 +84,6 @@ Submit `https://www.hopejc.org/sitemap.xml` under Indexing, Sitemaps. Old
   the Worker through host-based rewrites; their root paths redirect to
   `/admin`, `/calendar`, `/dashboard` and `/analytics`.
 - `cleanUrls` on, `trailingSlash` off.
+- `npm run build` ends with two extra steps for those Worker-served sermon
+  pages: `vite build -c vite.chrome.config.js` (writes `dist/assets/site-chrome.js`)
+  and `scripts/postbuild-chrome.mjs` (writes `dist/chrome/*.json`). See README.md.
