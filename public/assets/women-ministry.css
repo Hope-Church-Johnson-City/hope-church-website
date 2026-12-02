@@ -346,6 +346,8 @@
 .wv-flourish-grid {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px;
 }
+/* One box left once applications closed: full width, centred. */
+.wv-flourish-grid--one { grid-template-columns: 1fr; max-width: 760px; margin: 0 auto; }
 .wv-flourish-grid .wv-rhythm p + p,
 .wv-flourish-grid .wv-flourish-list + p { margin-top: 12px; }
 .wv-flourish-list {
