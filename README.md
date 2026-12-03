@@ -191,7 +191,10 @@ Notes:
   a random order: tap a card to choose it, tap the photo to enlarge it, then
   phone or email and Vote (`/votes`, JSON); a vote sets `hbj-voted-2026` in
   localStorage so a reload shows the thanks. Names come from the public and
-  are only rendered as React text. Styles in `public/assets/cake-contest.css`.
+  are only rendered as React text. If the API can't be reached (for example
+  before the CMS side is deployed), the page falls back to the event's original
+  entry method, emailing the photo, until the Dec 9 deadline.
+  Styles in `public/assets/cake-contest.css`.
   Staff hide entries on the dashboard (`/cake-contest`); the CMS side is
   hope-church-automation `docs/cms/CAKE-CONTEST.md`. Safe to delete after the
   contest with its lines in `src/routes.jsx`, `src/nav.js`, `src/seo.jsx` and

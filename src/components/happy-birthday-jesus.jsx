@@ -346,7 +346,19 @@ export function HappyBirthdayJesusPage() {
 
   let body;
   if (failed) {
-    body = <div className="hbj-card hbj-status"><p>We couldn’t load the contest just now. Please refresh the page in a minute.</p></div>;
+    // The CMS side may not be deployed yet, or may be briefly down. Until the
+    // photo deadline, fall back to the event page's original way to enter.
+    body = Date.now() <= Date.parse('2026-12-09T23:59:59-05:00')
+      ? (
+        <div className="hbj-card hbj-status">
+          <h2>Send us your cake</h2>
+          <p>
+            Email a photo of your cake to <a href="mailto:atipton@hopejc.org">atipton@hopejc.org</a> with
+            your family name and your kid’s name by Wednesday, Dec 9.
+          </p>
+        </div>
+      )
+      : <div className="hbj-card hbj-status"><p>We couldn’t load the contest just now. Please refresh the page in a minute.</p></div>;
   } else if (!state) {
     body = <div className="hbj-card hbj-status"><p>Loading…</p></div>;
   } else if (state.phase === 'submit') {
