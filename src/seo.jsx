@@ -165,6 +165,10 @@ export const META = {
     title: `This Week | ${BRAND}`,
     description: 'Sermon notes, the newsletter, the prayer sheet and what is happening at Hope Church this week.',
   },
+  happybirthdayjesus: {
+    title: `Happy Birthday, Jesus! | ${BRAND}`,
+    description: 'The Hope Kids cake decorating contest: send a photo of your birthday cake for Jesus, then vote for a favorite.',
+  },
   download: {
     title: `Download the App | ${BRAND}`,
     description: 'Get the Hope Church app on the App Store or Google Play.',

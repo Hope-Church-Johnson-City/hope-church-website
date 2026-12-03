@@ -224,6 +224,8 @@ export const routes = [
       { path: 'podcast', lazy: () => import('./components/pages-extra.jsx').then((m) => page('podcast', m.PodcastPage, { initialChannel: 'sunday' })) },
       { path: 'podcast/finding-hope', lazy: () => import('./components/pages-extra.jsx').then((m) => page('podcast-finding-hope', m.PodcastPage, { initialChannel: 'finding-hope' })) },
       { path: 'app', lazy: () => import('./components/pages-extra.jsx').then((m) => page('app', m.AppPage)) },
+      // Hope Kids cake contest (December 2026); live data from the CMS.
+      { path: 'happybirthdayjesus', lazy: () => import('./components/happy-birthday-jesus.jsx').then((m) => page('happybirthdayjesus', m.HappyBirthdayJesusPage)) },
       { path: 'this-week', lazy: () => import('./components/pages-extra.jsx').then((m) => page('thisweek', m.ThisWeekPage)) },
       { path: 'privacy', lazy: () => import('./components/pages-legal.jsx').then((m) => page('privacy', m.PrivacyPage)) },
       // Linked from the privacy policy and from Google Play's Data safety form,

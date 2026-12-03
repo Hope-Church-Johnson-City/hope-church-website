@@ -70,6 +70,13 @@ npx wrangler d1 execute hope-media --remote --command "INSERT INTO app_settings 
    like the others, and the title and description in `src/seo.jsx`.
 3. Update the page table in README.md.
 
+## Pages that need the CMS deployed first
+
+`/happybirthdayjesus` (the cake contest) calls `/api/public/cake-contest` on
+the CMS. Deploy the Worker that has it, with its migration applied, before
+merging the page to `main`; until then the page says it couldn't load the
+contest. Nothing in the build reads it.
+
 ## Search Console
 
 Submit `https://www.hopejc.org/sitemap.xml` under Indexing, Sitemaps. Old

@@ -1,0 +1,94 @@
+/* /happybirthdayjesus — the Hope Kids cake contest (December 2026).
+   src/components/happy-birthday-jesus.jsx. Phone first; colours from the
+   tokens in colors_and_type.css, so dark-mode.css carries over. */
+
+.hbj-section { padding: 40px 0 96px; background: var(--bg-page); }
+.hbj-wrap { max-width: 1100px; }
+.hbj-intro { max-width: 680px; margin: 0 auto 28px; color: var(--fg-2); font-size: 17px; line-height: 1.6; }
+.hbj-intro p { margin: 0 0 12px; }
+
+.hbj-card {
+  max-width: 620px; margin: 0 auto; padding: 24px 20px;
+  background: var(--bg-tint); border: 1px solid var(--border-hairline); border-radius: 20px;
+}
+.hbj-card h2 { margin: 0 0 8px; font-size: 26px; line-height: 1.2; color: var(--fg-1); }
+.hbj-status { text-align: center; }
+.hbj-status p { margin: 0 0 16px; font-size: 17px; color: var(--fg-2); }
+.hbj-status p:last-child { margin-bottom: 0; }
+.hbj-deadline { margin: 0 0 20px; color: var(--fg-3); font-size: 15px; }
+
+/* ---- form ---- */
+.hbj-field { display: flex; flex-direction: column; gap: 6px; margin: 0 0 18px; }
+.hbj-field > span { font-weight: 700; font-size: 15px; color: var(--fg-1); }
+.hbj-field em { font-style: normal; font-weight: 400; color: var(--fg-3); }
+.hbj-field small { color: var(--fg-3); font-size: 13px; }
+.hbj-field input[type="text"] {
+  width: 100%; box-sizing: border-box; padding: 13px 14px; font: inherit; font-size: 16px; /* 16px: no zoom on iPhone */
+  color: var(--fg-1); background: var(--bg-page); border: 1px solid var(--border-default); border-radius: 12px;
+}
+.hbj-field input[type="text"]:focus { outline: none; border-color: var(--hope-blue); box-shadow: 0 0 0 3px var(--bg-brand-soft); }
+
+.hbj-photo-pick {
+  position: relative; display: block; border: 2px dashed var(--border-default); border-radius: 16px;
+  background: var(--bg-page); overflow: hidden; cursor: pointer; min-height: 160px;
+}
+.hbj-photo-pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.hbj-photo-pick img { display: block; width: 100%; max-height: 420px; object-fit: contain; background: var(--bg-muted); }
+.hbj-photo-empty {
+  display: flex; align-items: center; justify-content: center; min-height: 160px;
+  font-weight: 700; color: var(--hope-blue);
+}
+.hbj-photo-pick:focus-within { border-color: var(--hope-blue); }
+
+.hbj-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.hbj-error { margin: 0 0 16px; padding: 10px 12px; border-radius: 10px; background: var(--danger-bg); color: var(--danger); font-size: 15px; }
+.hbj-submit { width: 100%; }
+.btn:disabled { opacity: 0.6; cursor: default; }
+
+/* ---- vote ---- */
+.hbj-howto { max-width: 680px; margin: 0 auto 18px; text-align: center; color: var(--fg-3); font-size: 15px; }
+.hbj-grid {
+  list-style: none; margin: 0 0 24px; padding: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+}
+@media (min-width: 700px) { .hbj-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; } }
+@media (min-width: 1000px) { .hbj-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.hbj-cake {
+  display: flex; flex-direction: column; border-radius: 16px; overflow: hidden;
+  background: var(--bg-tint); border: 2px solid var(--border-hairline);
+  transition: border-color var(--dur-fast, .15s) ease, box-shadow var(--dur-fast, .15s) ease;
+}
+.hbj-cake.is-selected { border-color: var(--hope-blue); box-shadow: 0 0 0 3px var(--bg-brand-soft); }
+.hbj-cake button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.hbj-cake-photo { display: block; width: 100%; aspect-ratio: 1 / 1; background: var(--bg-muted); }
+.hbj-cake-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hbj-cake-pick { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 12px !important; flex: 1; }
+.hbj-cake-pick b { font-size: 15px; color: var(--fg-1); overflow-wrap: anywhere; }
+.hbj-cake-pick span { font-size: 13px; color: var(--fg-3); overflow-wrap: anywhere; }
+.hbj-cake-pick .hbj-cake-name { color: var(--fg-2); }
+.hbj-cake-cta {
+  align-self: flex-start; margin-top: 8px; padding: 6px 14px; border-radius: 999px;
+  border: 1px solid var(--hope-blue); color: var(--hope-blue) !important; font-weight: 700; font-size: 13px !important;
+}
+.hbj-cake.is-selected .hbj-cake-cta { background: var(--hope-blue); color: #fff !important; }
+.hbj-cake button:focus-visible { outline: 3px solid var(--hope-sky); outline-offset: -3px; }
+
+/* The vote form stays in reach at the bottom of a phone once a cake is chosen. */
+.hbj-votebar { position: sticky; bottom: 0; z-index: 5; margin: 0 -20px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); }
+.hbj-votebar.is-ready { background: var(--bg-page); border-top: 1px solid var(--border-hairline); box-shadow: 0 -8px 24px rgba(0,0,0,0.08); }
+.hbj-votebar-in { max-width: 620px; margin: 0 auto; }
+.hbj-votebar-choice { margin: 0 0 10px; color: var(--fg-2); font-size: 15px; }
+.hbj-votebar .hbj-field { margin-bottom: 12px; }
+.hbj-votebar .btn { width: 100%; }
+
+.hbj-lightbox {
+  position: fixed; inset: 0; z-index: 1000; background: rgba(8, 12, 18, 0.88);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.hbj-lightbox-in { width: 100%; max-width: 900px; max-height: 100%; display: flex; flex-direction: column; gap: 12px; }
+.hbj-lightbox-in img { display: block; width: 100%; max-height: 70vh; object-fit: contain; border-radius: 12px; }
+.hbj-lightbox-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; color: #fff; }
+.hbj-lightbox-bar b { display: block; font-size: 17px; }
+.hbj-lightbox-bar span { display: block; font-size: 14px; opacity: 0.8; }
+.hbj-lightbox-acts { display: flex; gap: 10px; flex-wrap: wrap; }
