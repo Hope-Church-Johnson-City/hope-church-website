@@ -45,6 +45,7 @@ one page does not pull in another page's chunk.
 | `/life-groups`, `/missions`, `/connect`, `/discover-hope` | `getinvolved.jsx` |
 | `/prayer`, `/get-help`, `/podcast`, `/podcast/finding-hope`, `/app`, `/download`, `/this-week` | `pages-extra.jsx` |
 | `/privacy`, `/accessibility`, `/terms`, `/delete-account` | `pages-legal.jsx` |
+| `/happybirthdayjesus` | `happy-birthday-jesus.jsx` (Hope Kids cake contest, December 2026; not in the menus; see below) |
 | anything else | pre-rendered 404 (`dist/404.html`) |
 
 `components/shared.jsx` has the header, footer and announcement bar. The header is a floating glass pill over the top of every page from the
@@ -178,6 +179,23 @@ Notes:
   the next site deploy. Keep the file names: the Worker links them by name.
 - `VITE_CMS_ORIGIN` overrides `https://media.hopejc.org` for local testing
   (This Week included).
+- `/happybirthdayjesus` (Hope Kids' "Happy Birthday, Jesus!" cake contest,
+  December 2026) reads `/api/public/cake-contest` in the browser only; the
+  pre-rendered page is the intro and a loading card. The CMS decides the
+  phase from its own dates: `submit` (through Dec 9) shows the entry form
+  (family, kid names, optional cake name, phone or email, photo, and a hidden
+  `website` honeypot), posted as multipart to `/entries`; the photo is
+  redrawn in the browser at most 1600px on its long side as JPEG 0.85 first,
+  and a photo the browser cannot open (some HEIC files) asks for a JPG or a
+  screenshot. `between` and `closed` show one line. `vote` shows the cakes in
+  a random order: tap a card to choose it, tap the photo to enlarge it, then
+  phone or email and Vote (`/votes`, JSON); a vote sets `hbj-voted-2026` in
+  localStorage so a reload shows the thanks. Names come from the public and
+  are only rendered as React text. Styles in `public/assets/cake-contest.css`.
+  Staff hide entries on the dashboard (`/cake-contest`); the CMS side is
+  hope-church-automation `docs/cms/CAKE-CONTEST.md`. Safe to delete after the
+  contest with its lines in `src/routes.jsx`, `src/nav.js`, `src/seo.jsx` and
+  `index.html`.
 - Add `?previewBanner` to see the announcement outside its window, or
   `?previewSignup=closed` for the Discover Hope "coming soon" state.
 - `src/components/ServiceTimesModal.jsx` is a one-off popup announcing the

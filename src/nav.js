@@ -41,6 +41,8 @@ export const KEY_TO_PATH = {
   app: '/app',
   download: '/download',
   thisweek: '/this-week',
+  // Hope Kids cake contest, December 2026. Linked from the event, not the menus.
+  happybirthdayjesus: '/happybirthdayjesus',
   privacy: '/privacy',
   'delete-account': '/delete-account',
   accessibility: '/accessibility',
