@@ -15,9 +15,16 @@
           { "/": "/podcast/*" },
           { "/": "/events" },
           { "/": "/events/*" },
-          { "/": "/give" }
+          { "/": "/give" },
+          {
+            "/": "/app/signin",
+            "comment": "Where Sign in with Shepherd sends people back to the app."
+          }
         ]
       }
     ]
+  },
+  "webcredentials": {
+    "apps": ["TCAQTA64TB.com.subsplashconsulting.3NDNCG"]
   }
 }

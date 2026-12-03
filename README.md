@@ -269,4 +269,20 @@ then throws the pre-rendered page away and draws it again.
   current editing flow; the CMS above is the source for dynamic content.
 - `scripts/binary-assets/`: a base64 copy of one image.
 - `vercel.json`: clean URLs, the Worker rewrites and redirects described above,
-  the apex-to-www redirect, and the `apple-app-site-association` content type.
+  the apex-to-www redirect, the `apple-app-site-association` content type, and
+  the no-referrer, noindex, no-store headers on `/app/signin`.
+
+## App links
+
+`public/.well-known/apple-app-site-association` (iOS) and `assetlinks.json`
+(Android) let the Hope Church app open www.hopejc.org links itself. The iOS
+file lists the paths the app takes; on Android the paths are in the app's
+manifest, and `assetlinks.json` only names the app and its signing keys.
+
+`/app/signin` is where Sign in with Shepherd sends people back to the app
+(Shepherd's `hope-app` client, decided 2026-12-03, not yet live). The app
+normally opens before the page loads. When it doesn't, `public/app/signin.html`,
+a plain page outside the React app with no analytics, says to open the app and
+clears the one-time code from the address. The iOS file also lists the app
+under `webcredentials`, which iOS needs before a sign-in sheet can return to
+the app through an https address.
