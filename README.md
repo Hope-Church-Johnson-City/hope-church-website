@@ -112,7 +112,9 @@ Notes:
   days, so shared links to recent events keep their pre-rendered page. The
   sitemap lists upcoming events only. An event created after the last build has
   no static file; Vercel sends `/events/<slug>` to the Worker's own page until
-  the next rebuild.
+  the next rebuild. That page uses `chrome/events.json` and the same markup as
+  `event-detail.jsx` (keep the `ev-*` class names in step with the Worker's
+  `calSiteEventPage`), so it looks like the built page.
 - If the CMS cannot be reached, each script keeps the previous generated file
   and the build continues. The `src/generated/*.json` files are committed.
 - `/this-week` reads `/api/public/app-layout` and the latest message from
@@ -175,7 +177,7 @@ Notes:
   `events.json` (`scripts/postbuild-chrome.mjs`), and builds `src/chrome.jsx`
   on its own to `/assets/site-chrome.js` (`vite.chrome.config.js`), which runs
   the same `SiteHeader` and `Footer` there. The Worker fetches
-  `hopejc.org/chrome/sermons.json`, so a header change reaches those pages with
+  `hopejc.org/chrome/sermons.json` (and `events.json` for a new event's page), so a header change reaches those pages with
   the next site deploy. Keep the file names: the Worker links them by name.
 - `VITE_CMS_ORIGIN` overrides `https://media.hopejc.org` for local testing
   (This Week included).
