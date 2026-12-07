@@ -1,4 +1,5 @@
 import React from 'react';
+import { useFormUrl, openForm } from '../forms.jsx';
 import { Button } from './shared.jsx';
 import { HopeCalendarEmbed } from './embeds.jsx';
 // Hope Church — Linked 56 ministry detail page (slug: ministry-linked56)
@@ -6,7 +7,7 @@ import { HopeCalendarEmbed } from './embeds.jsx';
 // Copy sourced from Linked 56 print/social materials.
 
 function Linked56MinistryPage({ onNav }) {
-  const SERVE_URL = 'https://hopejc.churchcenter.com/people/forms/589479';
+  const SERVE_URL = useFormUrl('linked56');
   const FB_URL = 'https://www.facebook.com/groups/6330937060346904/';
 
   return (
@@ -26,7 +27,7 @@ function Linked56MinistryPage({ onNav }) {
           <p className="l56-hero-eyebrow">A Special Ministry for Fifth and Sixth Graders</p>
           <p className="l56-hero-lead">Linked 56 is a distinct group specifically crafted for 5th and 6th graders, focusing on their unique needs. At Hope Church, our mission is to guide these young individuals in discovering and embracing their identity in Christ, helping them to deepen their relationship with Jesus during this crucial phase of their lives.</p>
           <div className="l56-hero-actions">
-            <button className="l56-hero-btn" onClick={() => window.open(SERVE_URL, '_blank', 'noopener')}>Serve</button>
+            <button className="l56-hero-btn" onClick={() => openForm(SERVE_URL)}>Serve</button>
             <button className="l56-hero-btn" onClick={() => window.open(FB_URL, '_blank', 'noopener')}>Linked Facebook Group</button>
           </div>
         </div>
@@ -98,7 +99,7 @@ function Linked56MinistryPage({ onNav }) {
           <h2 className="l56-cta-title">Walk with our tweens.</h2>
           <p className="l56-cta-body">Linked 56 needs Bible teachers, game leaders, and general helpers each week. Sign up to serve, or join the parent group to stay in the loop.</p>
           <div className="l56-cta-actions">
-            <Button variant="primary" size="xl" iconRight="arrow" onClick={() => window.open(SERVE_URL, '_blank', 'noopener')}>Serve in Linked 56</Button>
+            <Button variant="primary" size="xl" iconRight="arrow" onClick={() => openForm(SERVE_URL)}>Serve in Linked 56</Button>
             <Button variant="outline-on-dark" size="xl" icon="facebook" onClick={() => window.open(FB_URL, '_blank', 'noopener')}>Linked Facebook Group</Button>
           </div>
           <div className="l56-cta-back">

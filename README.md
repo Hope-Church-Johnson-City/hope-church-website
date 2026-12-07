@@ -218,15 +218,18 @@ about 3 a.m. Eastern when nothing else has built in 20 hours, so pages that
 depend on today's date stay current. Editing the CMS database with SQL does not
 set `site_stale_at`; see DEPLOY.md.
 
-## Visit page: Connect Card
+## Forms
 
-`/visit` embeds the Planning Center form 341611 in an iframe (`VisitPage` in
-`components/pages.jsx`):
-`https://hopejc.churchcenter.com/people/forms/341611?open_in_church_center_modal=false`.
-`/connect` (`ConnectCardPage` in `components/getinvolved.jsx`) embeds the same
-form on its own. Both hard-code the URL in a `formUrl` constant. Submissions go
-to Planning Center, not to this site. Other forms (kids and students serve,
-worship sign-up, giving) are also Church Center iframes or links.
+The Connect Card (`/visit`, `/connect`), Contact, Prayer Requests, Get Help's
+benevolence form, the serve sign-ups and the Event Request form are Shepherd
+pages (`shepherd.hopejc.org/forms/{slug}`). Which address each opens comes from
+the CMS (dashboard.hopejc.org/forms, `GET /api/public/forms`), baked in by
+`scripts/gen-forms.mjs` and fetched again on load by `src/forms.jsx`, which
+looks each form up by key (`useFormUrl`, `FormLink`, `FormEmbed`). Shepherd
+refuses to be framed, so `FormEmbed` shows a card with a button for a Shepherd
+form and an iframe only for a Church Center one. Submissions go to Shepherd,
+not to this site. Giving is still Church Center. More in hope-church-automation
+`docs/cms/FORMS.md`.
 
 ## Other embeds
 

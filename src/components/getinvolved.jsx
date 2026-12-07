@@ -1,6 +1,7 @@
 import React from 'react';
 import { Icon, Button, SectionHeader, PageHeader } from './shared.jsx';
 import { useNextDiscoverHope } from '../discoverHope.js';
+import { FormEmbed } from '../forms.jsx';
 // Hope Church — "Get Involved" subpages: Groups, Missions, Connect Card, Discover Hope
 
 const { useState: useStateGI } = React;
@@ -300,21 +301,14 @@ function MissionsPage({ onNav }) {
 
 // ---------- Connect Card ----------
 function ConnectCardPage() {
-  const formUrl = 'https://hopejc.churchcenter.com/people/forms/341611';
   return (
     <>
       <PageHeader eyebrow="Get Involved" title="Let us know you’re here." lead="Fill out a quick Connect Card so we can get to know you and keep you in the loop on what’s happening at Hope." />
       <section className="visit-section">
         <div className="container connect-embed-single">
-          <div className="connect-embed-wrap">
-            <iframe
-              src={`${formUrl}?open_in_church_center_modal=false`}
-              title="Hope Church Connect Card"
-              className="connect-embed"
-              loading="lazy"
-              allow="clipboard-write"
-            />
-          </div>
+          <FormEmbed formKey="connect-card" title="Connect Card"
+            blurb="A few questions about you and your family. It takes a couple of minutes."
+            cta="Fill out the Connect Card" />
         </div>
       </section>
     </>

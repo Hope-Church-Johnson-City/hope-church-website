@@ -5,6 +5,7 @@ import { resources } from '../resources.js';
 import { pathFor } from '../nav.js';
 import MegaNav, { MobileMegaNav } from './megaNav.jsx';
 import { useServiceTimes, useFourthServiceLive } from '../serviceTimes.jsx';
+import { FormLink } from '../forms.jsx';
 // Hope Church — shared components: Header, Footer, Sunday strip, Announcement bar
 
 const { useState, useEffect } = React;
@@ -540,7 +541,7 @@ function Footer({ onNav }) {
           <div>
             <h5>Support</h5>
             <ul>
-              <li><a href="https://hopejc.churchcenter.com/calendar/forms/12134" target="_blank" rel="noopener">Event Request Form</a></li>
+              <li><FormLink formKey="event-request">Event Request Form</FormLink></li>
               <li><a href={pathFor('give')} onClick={(e)=>{e.preventDefault();onNav('give');}}>Give</a></li>
               <li><a href={pathFor('contact')} onClick={(e)=>{e.preventDefault();onNav('contact');}}>Contact</a></li>
               <li><a href={pathFor('prayer')} onClick={(e)=>{e.preventDefault();onNav('prayer');}}>Prayer Requests</a></li>

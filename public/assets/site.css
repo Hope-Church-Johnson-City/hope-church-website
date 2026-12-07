@@ -2659,6 +2659,21 @@ a.hwk-row:hover .hwk-trail { color: var(--hwk-blue); }
   background: var(--bg-1);
   border-color: var(--border-1);
 }
+
+/* A Shepherd form, which can't be framed: a card with a button that opens it
+   (FormEmbed in src/forms.jsx). Sits where the framed form used to. */
+.form-link-card {
+  align-self: start;
+  background: #fff;
+  border: 1px solid var(--border-1);
+  border-radius: 18px;
+  padding: 32px 28px;
+  box-shadow: 0 12px 40px rgba(15, 32, 56, 0.06);
+}
+.form-link-card h3 { margin: 0 0 10px; color: var(--hope-navy); }
+.form-link-card p { margin: 0 0 22px; color: var(--fg-2); line-height: 1.6; }
+[data-theme="dark"] .form-link-card { background: var(--bg-1); border-color: var(--border-1); }
+[data-theme="dark"] .form-link-card h3 { color: var(--fg-1); }
 @media (max-width: 720px) {
   /* Drop the card chrome on phones so the Planning Center form gets the
      full screen width — at ~375px every pixel of nested padding hurts. */

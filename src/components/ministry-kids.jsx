@@ -1,4 +1,5 @@
 import React from 'react';
+import { useFormUrl, openForm } from '../forms.jsx';
 import { Icon, Button, PageHeader } from './shared.jsx';
 import { HopeCalendarEmbed } from './embeds.jsx';
 import { useServiceTimes, useFourthServiceLive, KidsServiceNote } from '../serviceTimes.jsx';
@@ -8,7 +9,7 @@ import { useServiceTimes, useFourthServiceLive, KidsServiceNote } from '../servi
 function KidsMinistryPage({ onNav }) {
   const st = useServiceTimes();
   const fourthLive = useFourthServiceLive();
-  const SERVE_URL = 'https://hopejc.churchcenter.com/people/forms/343180';
+  const SERVE_URL = useFormUrl('kids');
   const FB_URL = 'https://www.facebook.com/groups/422411476309472';
 
   const pillars = [
@@ -201,7 +202,7 @@ function KidsMinistryPage({ onNav }) {
           <h2>Serve alongside your kids.</h2>
           <p>We invite and encourage parents to serve in Hope Kids on a rotating basis. There are many ways to get involved &mdash; and it&rsquo;s a great way to get to know other families with young children at Hope. If you&rsquo;re new to Hope, we ask that you complete our Discover Hope class before serving.</p>
           <div className="cta-band-actions">
-            <Button variant="primary" size="xl" iconRight="arrow" onClick={() => window.open(SERVE_URL, '_blank', 'noopener')}>Serve in Hope Kids</Button>
+            <Button variant="primary" size="xl" iconRight="arrow" onClick={() => openForm(SERVE_URL)}>Serve in Hope Kids</Button>
             <Button variant="outline-on-dark" size="xl" icon="facebook" onClick={() => window.open(FB_URL, '_blank', 'noopener')}>Facebook Group</Button>
           </div>
           <div className="kids-cta-back">

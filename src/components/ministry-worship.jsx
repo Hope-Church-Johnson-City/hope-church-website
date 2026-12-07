@@ -1,4 +1,5 @@
 import React from 'react';
+import { useFormUrl, openForm } from '../forms.jsx';
 import { Icon, Button } from './shared.jsx';
 import { useServiceTimes } from '../serviceTimes.jsx';
 // Hope Church — Worship & Tech detail page (slug: ministry-worship)
@@ -12,7 +13,7 @@ import { useServiceTimes } from '../serviceTimes.jsx';
 
 function WorshipMinistryPage({ onNav }) {
   const st = useServiceTimes();
-  const SIGNUP_URL = 'https://hopejc.churchcenter.com/people/forms/343190';
+  const SIGNUP_URL = useFormUrl('worship-tech');
   const CONTACT_EMAIL = 'mailto:info@hopejc.org?subject=Worship%20%26%20Tech%20Team';
 
   // Roles grid — concrete, honest descriptions of every seat that
@@ -103,7 +104,7 @@ function WorshipMinistryPage({ onNav }) {
             </p>
 
             <div className="wt-anchor-actions">
-              <Button variant="primary" size="xl" iconRight="arrow" onClick={() => window.open(SIGNUP_URL, '_blank', 'noopener')}>Sign Up to Serve</Button>
+              <Button variant="primary" size="xl" iconRight="arrow" onClick={() => openForm(SIGNUP_URL)}>Sign Up to Serve</Button>
               <Button variant="outline-on-dark" size="xl" onClick={() => window.location.href = CONTACT_EMAIL}>Ask a question</Button>
             </div>
 
@@ -245,7 +246,7 @@ function WorshipMinistryPage({ onNav }) {
           <h2>Come <em>serve</em> on Sunday.</h2>
           <p>Experienced or brand new &mdash; if you&rsquo;re ready to show up on Thursday and Sunday and serve this church, we&rsquo;ll find the seat that fits.</p>
           <div className="cta-band-actions">
-            <Button variant="primary" size="xl" iconRight="arrow" onClick={() => window.open(SIGNUP_URL, '_blank', 'noopener')}>Sign Up Here</Button>
+            <Button variant="primary" size="xl" iconRight="arrow" onClick={() => openForm(SIGNUP_URL)}>Sign Up Here</Button>
             <Button variant="outline-on-dark" size="xl" onClick={() => window.location.href = CONTACT_EMAIL}>Ask about Worship &amp; Tech</Button>
           </div>
           <div className="wt-cta-back">

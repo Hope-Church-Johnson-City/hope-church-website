@@ -3,6 +3,7 @@ import HELP_BUILT from '../generated/help.json';
 import { resources } from '../resources.js';
 import { Icon, Button, PageHeader } from './shared.jsx';
 import { THIS_WEEK_CMS, thisWeekIcon, thisWeekDate, thisWeekRows, THIS_WEEK_NOTICE, isChristmasTree, ChristmasTree } from '../thisWeek.jsx';
+import { FormEmbed, FormLink } from '../forms.jsx';
 // Hope Church — Prayer Request page + Podcast page (RSS-driven)
 
 const { useState: useStatePP, useEffect: useEffectPP, useRef: useRefPP, useMemo: useMemoPP } = React;
@@ -11,8 +12,7 @@ const { useState: useStatePP, useEffect: useEffectPP, useRef: useRefPP, useMemo:
 // Prayer Request Page
 // ============================================================
 function PrayerRequestPage() {
-  // Planning Center form — submissions land in PCO People and notify info@hopejc.org.
-  const formUrl = 'https://hopejc.churchcenter.com/people/forms/1235486';
+  // The Prayer Request form (src/forms.jsx).
   return (
     <div data-screen-label="Page · Prayer Requests">
       <PageHeader
@@ -22,15 +22,9 @@ function PrayerRequestPage() {
       />
       <section className="prayer-section">
         <div className="container prayer-grid">
-          <div className="connect-embed-wrap">
-            <iframe
-              src={`${formUrl}?open_in_church_center_modal=false`}
-              title="Prayer Request — Hope Church"
-              className="connect-embed"
-              loading="lazy"
-              allow="clipboard-write"
-            />
-          </div>
+          <FormEmbed formKey="prayer" title="Share a prayer request"
+            blurb="Requests go to our pastoral team and prayer ministry and are kept private."
+            cta="Open the prayer request form" />
 
           <aside className="prayer-aside">
             <div className="prayer-verse-card">
@@ -133,7 +127,6 @@ function ResourceCard({ r, featured = false }) {
 
 function GetHelpPage() {
   const help = useHelpResources();
-  const formUrl = 'https://hopejc.churchcenter.com/people/forms/1305460';
   return (
     <div data-screen-label="Page · Get Help">
       <section className="page-header">
@@ -145,14 +138,9 @@ function GetHelpPage() {
 
       <section className="prayer-section">
         <div className="container" style={{ textAlign: 'center', paddingBottom: '8px' }}>
-          <a
-            className="btn btn-primary btn-lg"
-            href={formUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <FormLink formKey="benevolence" className="btn btn-primary btn-lg">
             Benevolent Help
-          </a>
+          </FormLink>
         </div>
       </section>
 

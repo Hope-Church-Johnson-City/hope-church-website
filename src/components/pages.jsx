@@ -4,6 +4,7 @@ import { Icon, Button, SectionHeader, PageHeader } from './shared.jsx';
 import { useServiceTimes } from '../serviceTimes.jsx';
 import { HopeCmsEmbed, GiveEmbed, HopeCalendarEmbed } from './embeds.jsx';
 import { PODCASTS, ApplePodcastsIcon, SpotifyIcon, RssIcon } from './pages-extra.jsx';
+import { FormEmbed, FormLink, useFormUrl, openForm } from '../forms.jsx';
 // Hope Church — subpages: Visit, About, Sermons, Events, Give, Ministries, Serve, NextSteps, Contact
 
 const { useState: useStateP } = React;
@@ -11,22 +12,15 @@ const { useState: useStateP } = React;
 // ---------- Visit Page ----------
 function VisitPage() {
   const st = useServiceTimes();
-  // The Connect Card, the same Planning Center form as /connect-card.
-  const formUrl = 'https://hopejc.churchcenter.com/people/forms/341611';
+  // The Connect Card, the same form as /connect-card (src/forms.jsx).
   return (
     <>
       <PageHeader eyebrow="I'm New" title="We'll meet you at the Next Steps table." lead="Let us know you're coming and we'll look for you in the lobby, show you around, and help you find your way in." />
       <section className="visit-section">
         <div className="container visit-grid">
-          <div className="connect-embed-wrap">
-            <iframe
-              src={`${formUrl}?open_in_church_center_modal=false`}
-              title="Hope Church Connect Card"
-              className="connect-embed"
-              loading="lazy"
-              allow="clipboard-write"
-            />
-          </div>
+          <FormEmbed formKey="connect-card" title="Connect Card"
+            blurb="Tell us a little about you and when you plan to come, and we'll look for you."
+            cta="Fill out the Connect Card" />
           <aside className="visit-aside">
             <h3>What to expect</h3>
             <div className="visit-expect">
@@ -624,6 +618,7 @@ const MINISTRIES = [
 ];
 
 function MinistriesPage({ onNav }) {
+  const eventRequest = useFormUrl('event-request');
   return (
     <>
       <PageHeader eyebrow="Ministries" title="A place for every age." lead="From nursery to retirement, Hope has a community for every stage of life. Find the one that fits you and your family." />
@@ -649,7 +644,7 @@ function MinistriesPage({ onNav }) {
           <h2>Hosting an event at Hope?</h2>
           <p>Submit an event request form to reserve space, request childcare, or get your ministry event on the church calendar.</p>
           <div className="cta-band-actions">
-            <Button variant="primary" size="xl" onClick={() => window.open('https://hopejc.churchcenter.com/calendar/forms/12134', '_blank', 'noopener')} iconRight="arrow">Event Request Form</Button>
+            <Button variant="primary" size="xl" onClick={() => openForm(eventRequest)} iconRight="arrow">Event Request Form</Button>
           </div>
         </div>
       </section>
@@ -674,7 +669,7 @@ function ServePage() {
             { name: 'Ushers', desc: 'Greeting, seating, collecting tithes and offerings, and tidying the room afterward.' },
             { name: 'Fellowship', desc: 'Preparing coffee and food so people feel at home and want to stay a while.' },
           ],
-          href: 'https://hopejc.churchcenter.com/people/forms/343187',
+          form: 'first-impressions',
           wide: true,
         },
       ],
@@ -684,9 +679,9 @@ function ServePage() {
       name: 'Kids & Students',
       intro: 'From nursery through high school, we love the next generation at Hope — and we need people who&rsquo;ll show up week after week to walk with them.',
       teams: [
-        { t: 'Kids', p: 'We love kids at Hope Church! Our kids ministry is committed to the growth of each and every child that walks through our doors. Our kids ministry is from babies to 4th grade. We need Bible teachers, craft & game leaders, as well as general help.', href: 'https://hopejc.churchcenter.com/people/forms/343180' },
-        { t: 'Linked 56', p: 'Linked 56 is committed to helping each and every 5th and 6th grader discover their true identity in Christ. Our group meets on Sundays during the 8:00am, 9:30am and 11:15am services, and on Wednesdays at 6:30pm. We welcome Bible teachers, game leaders, and general helpers.', href: 'https://hopejc.churchcenter.com/people/forms/589479' },
-        { t: 'Students', p: "We love our students! Our student ministry is committed to pursuing the growth of each and every student that walks through our doors. The whole student ministry meets on Wednesday nights from 6:30pm\u20138:30pm at Hope Church. Each gathering includes worship, a message, small group interactions, and fun!", href: 'https://hopejc.churchcenter.com/people/forms/343175' },
+        { t: 'Kids', p: 'We love kids at Hope Church! Our kids ministry is committed to the growth of each and every child that walks through our doors. Our kids ministry is from babies to 4th grade. We need Bible teachers, craft & game leaders, as well as general help.', form: 'kids' },
+        { t: 'Linked 56', p: 'Linked 56 is committed to helping each and every 5th and 6th grader discover their true identity in Christ. Our group meets on Sundays during the 8:00am, 9:30am and 11:15am services, and on Wednesdays at 6:30pm. We welcome Bible teachers, game leaders, and general helpers.', form: 'linked56' },
+        { t: 'Students', p: "We love our students! Our student ministry is committed to pursuing the growth of each and every student that walks through our doors. The whole student ministry meets on Wednesday nights from 6:30pm\u20138:30pm at Hope Church. Each gathering includes worship, a message, small group interactions, and fun!", form: 'students' },
       ],
     },
     {
@@ -694,8 +689,8 @@ function ServePage() {
       name: 'Worship & Tech',
       intro: 'The team that makes Sundays sound and look right — for the band on stage and the people in the seats.',
       teams: [
-        { t: 'Worship', p: 'We love to worship as believers in Christ! Worship is such an important part of each and every service at Hope Church. Our worship team is made of skilled musicians and singers. We rehearse on Thursday nights at 6:30pm for about an hour and have a run through at 6:30am on Sundays. Experienced volunteers welcome — and we offer training for those new to serving!', href: 'https://hopejc.churchcenter.com/people/forms/343190' },
-        { t: 'Sound and Tech', p: "We are always in need of people to help run slides and sound! Our tech and sound teams arrive on Sunday mornings at 6:30am to do a run through with the worship team, then serve in all three services. We have plenty of training and resources to help you know what to do on a Sunday morning or Wednesday night.", href: 'https://hopejc.churchcenter.com/people/forms/343190' },
+        { t: 'Worship', p: 'We love to worship as believers in Christ! Worship is such an important part of each and every service at Hope Church. Our worship team is made of skilled musicians and singers. We rehearse on Thursday nights at 6:30pm for about an hour and have a run through at 6:30am on Sundays. Experienced volunteers welcome — and we offer training for those new to serving!', form: 'worship-tech' },
+        { t: 'Sound and Tech', p: "We are always in need of people to help run slides and sound! Our tech and sound teams arrive on Sunday mornings at 6:30am to do a run through with the worship team, then serve in all three services. We have plenty of training and resources to help you know what to do on a Sunday morning or Wednesday night.", form: 'worship-tech' },
       ],
     },
   ];
@@ -727,7 +722,7 @@ function ServePage() {
                         ))}
                       </ul>
                     )}
-                    <a className="ministry-card-link" href={t.href} target="_blank" rel="noopener noreferrer">Sign up <Icon name="arrow" size={14}/></a>
+                    <FormLink formKey={t.form} className="ministry-card-link">Sign up <Icon name="arrow" size={14}/></FormLink>
                   </div>
                 ))}
               </div>
@@ -781,22 +776,15 @@ function NextStepsPage({ onNav }) {
 }
 
 function ContactPage() {
-  // Planning Center form — submissions land in PCO People and notify info@hopejc.org.
-  const formUrl = 'https://hopejc.churchcenter.com/people/forms/1235481';
+  // The Contact form (src/forms.jsx).
   return (
     <>
       <PageHeader eyebrow="Contact" title="We'd love to hear from you." lead="Whether you have a question, need prayer, or want to introduce yourself, a member of our team will read your message." />
       <section className="visit-section">
         <div className="container visit-grid">
-          <div className="connect-embed-wrap">
-            <iframe
-              src={`${formUrl}?open_in_church_center_modal=false`}
-              title="Contact Hope Church"
-              className="connect-embed"
-              loading="lazy"
-              allow="clipboard-write"
-            />
-          </div>
+          <FormEmbed formKey="contact" title="Send us a message"
+            blurb="A member of our team reads every message and will get back to you."
+            cta="Open the contact form" />
           <aside className="visit-aside">
             <h3>Hope Church</h3>
             <div className="visit-expect">

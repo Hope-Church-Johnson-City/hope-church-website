@@ -1,4 +1,5 @@
 import React from 'react';
+import { useFormUrl, openForm } from '../forms.jsx';
 import { Button, PageHeader } from './shared.jsx';
 import { HopeCmsEmbed, HopeCalendarEmbed } from './embeds.jsx';
 import { useServiceTimes, useFourthServiceLive } from '../serviceTimes.jsx';
@@ -9,7 +10,7 @@ function StudentsMinistryPage({ onNav }) {
   const st = useServiceTimes();
   const fourthLive = useFourthServiceLive();
   const LEARN_MORE_URL = 'https://mytt.ag/pbk16kkr?utm_source=ig&utm_medium=social&utm_content=link_in_bio';
-  const SERVE_URL = 'https://hopejc.churchcenter.com/people/forms/346151';
+  const SERVE_URL = useFormUrl('students');
 
   // What a Wednesday night holds. These used to be numbered "01 · The Beat"
   // ... "04 · The Beat", which read as a countdown to something and named a
@@ -174,7 +175,7 @@ function StudentsMinistryPage({ onNav }) {
           <p>Students &mdash; everything you need lives on our Linktree (info, sign-ups, hangouts, group chats). Adults &mdash; we&rsquo;re always looking for leaders who&rsquo;ll show up and know our students by name.</p>
           <div className="cta-band-actions">
             <Button variant="primary" size="xl" iconRight="arrow" onClick={() => window.open(LEARN_MORE_URL, '_blank', 'noopener')}>Hope Students Linktree</Button>
-            <Button variant="outline-on-dark" size="xl" icon="hands" onClick={() => window.open(SERVE_URL, '_blank', 'noopener')}>Serve with Students</Button>
+            <Button variant="outline-on-dark" size="xl" icon="hands" onClick={() => openForm(SERVE_URL)}>Serve with Students</Button>
           </div>
           <div className="hs-cta-back">
             <a href="#" onClick={(e)=>{e.preventDefault(); onNav && onNav('ministries');}}>&larr; Back to all ministries</a>
