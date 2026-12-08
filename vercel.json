@@ -70,6 +70,26 @@
       "destination": "https://hope-media.cowens-09f.workers.dev/$1"
     },
     {
+      "source": "/stream",
+      "has": [
+        {
+          "type": "host",
+          "value": "transmit.hopejc.org"
+        }
+      ],
+      "destination": "https://hope-media.cowens-09f.workers.dev/stream"
+    },
+    {
+      "source": "/stream/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "transmit.hopejc.org"
+        }
+      ],
+      "destination": "https://hope-media.cowens-09f.workers.dev/stream/:path*"
+    },
+    {
       "source": "/events/img/:path*",
       "destination": "https://hope-media.cowens-09f.workers.dev/events/img/:path*"
     },
@@ -161,6 +181,17 @@
         }
       ],
       "destination": "/analytics",
+      "permanent": false
+    },
+    {
+      "source": "/((?!stream|\\.well-known).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "transmit.hopejc.org"
+        }
+      ],
+      "destination": "/stream",
       "permanent": false
     },
     {

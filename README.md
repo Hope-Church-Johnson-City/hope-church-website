@@ -297,6 +297,9 @@ then throws the pre-rendered page away and draws it again.
 - `vercel.json`: clean URLs, the Worker rewrites and redirects described above,
   the apex-to-www redirect, the `apple-app-site-association` content type, and
   the no-referrer, noindex, no-store headers on `/app/signin`.
+  `transmit.hopejc.org` is the livestream volunteers' page: only `/stream` and
+  `/stream/*` go to the Worker, and every other path redirects to `/stream`
+  (the Worker's volunteer sign-in, docs/cms/TRANSMIT.md in the automation repo).
 
 ## App links
 
