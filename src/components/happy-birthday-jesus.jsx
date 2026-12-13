@@ -246,17 +246,22 @@ function VoteBoard({ entries }) {
   const [error, setError] = useState('');
   const [result, setResult] = useState(null); // 'voted' | 'already'
   const closeLightbox = useCallback(() => setOpen(null), []);
-  // The vote card shrinks to a small pill while the cakes are scrolled, so the
-  // photos aren't hidden behind it, and opens again when it's tapped, when a
-  // cake is chosen, or when the list runs out.
-  const [compact, setCompact] = useState(false);
+  // The vote card shrinks to a small pill while the cakes are scrolled down, so
+  // the photos aren't hidden behind it, and opens again on a scroll back up,
+  // when it's tapped, when a cake is chosen, or when the list runs out.
+  const [compact, setCompactState] = useState(false);
+  const compactRef = useRef(false);
+  const setCompact = useCallback((v) => { compactRef.current = v; setCompactState(v); }, []);
   const gridRef = useRef(null);
   const inputRef = useRef(null);
+  // Where the scroll last turned: the highest point while the card is open, the
+  // lowest while it's a pill. Distance from it, not speed, decides the change,
+  // so a small wobble of the finger doesn't flip it back and forth.
   const anchorRef = useRef(0);
   const expand = useCallback(() => {
     anchorRef.current = window.scrollY;
     setCompact(false);
-  }, []);
+  }, [setCompact]);
   const choose = useCallback((id) => {
     setSelected(id);
     if (id) expand();
@@ -283,13 +288,16 @@ function VoteBoard({ entries }) {
         setCompact(false);
         return;
       }
-      if (y < anchorRef.current) anchorRef.current = y;
+      if (compactRef.current) {
+        if (y > anchorRef.current) anchorRef.current = y;
+        else if (anchorRef.current - y > 48) { anchorRef.current = y; setCompact(false); }
+      } else if (y < anchorRef.current) anchorRef.current = y;
       else if (y - anchorRef.current > 24) { anchorRef.current = y; setCompact(true); }
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(check); };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => { window.removeEventListener('scroll', onScroll); if (raf) cancelAnimationFrame(raf); };
-  }, [cakes.length, result]);
+  }, [cakes.length, result, setCompact]);
 
   const vote = async (e) => {
     e.preventDefault();
