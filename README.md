@@ -194,7 +194,10 @@ Notes:
   phone or email and Vote (`/votes`, JSON) in a glass card that floats at the
   bottom of the screen, styled like the menu bar. Scrolling down shrinks the card
   to a small "Vote" pill (with the chosen family) so the photos show; tapping it,
-  choosing a cake or reaching the end of the list opens it again. A vote sets `hbj-voted-2026` in
+  choosing a cake or reaching the end of the list opens it again. The card takes
+  no room in the page (a 0px sticky bar it hangs from, and a spacer after the
+  cakes), so folding it never moves the page; the end of the list is an
+  IntersectionObserver on that spacer. A vote sets `hbj-voted-2026` in
   localStorage so a reload shows the thanks. Names come from the public and
   are only rendered as React text. If the API can't be reached (for example
   before the CMS side is deployed), the page falls back to the event's original

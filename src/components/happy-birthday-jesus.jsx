@@ -247,15 +247,27 @@ function VoteBoard({ entries }) {
   const [result, setResult] = useState(null); // 'voted' | 'already'
   const closeLightbox = useCallback(() => setOpen(null), []);
   // The vote card shrinks to a small pill while the cakes are scrolled, so the
-  // photos aren't hidden behind it, and opens again when it's tapped, when a
-  // cake is chosen, or when the list runs out.
-  const [compact, setCompact] = useState(false);
-  const gridRef = useRef(null);
-  const inputRef = useRef(null);
+  // photos aren't hidden behind it. It is open when one of these holds:
+  //   userOpen: on first load, or after the pill is tapped or a cake chosen,
+  //             until the page is scrolled down a little;
+  //   atEnd:    the space after the last cake is on screen (an observer, so
+  //             the browser decides, not a sum with the window's height,
+  //             which Safari changes as its toolbar shows and hides);
+  //   focused:  the phone or email field has focus (the keyboard scrolls).
+  // The card takes no room in the page (CSS), so folding it never moves the
+  // page, and nothing it does can feed back into the next scroll.
+  const [userOpen, setUserOpen] = useState(true);
+  const [atEnd, setAtEnd] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const compact = !(userOpen || atEnd || focused);
+  const userOpenRef = useRef(true);
+  const focusedRef = useRef(false);
   const anchorRef = useRef(0);
+  const endRef = useRef(null);
   const expand = useCallback(() => {
-    anchorRef.current = window.scrollY;
-    setCompact(false);
+    anchorRef.current = Math.max(0, window.scrollY);
+    userOpenRef.current = true;
+    setUserOpen(true);
   }, []);
   const choose = useCallback((id) => {
     setSelected(id);
@@ -268,27 +280,36 @@ function VoteBoard({ entries }) {
 
   const chosen = cakes.find((c) => c.id === selected) || null;
 
+  // Scrolling down 40px from the highest point since the card was opened folds
+  // it. Scrolling up never opens it. The position is clamped to the page, so
+  // Safari's bounce past the top or bottom doesn't count as a scroll.
   useEffect(() => {
     let raf = 0;
-    anchorRef.current = window.scrollY;
+    anchorRef.current = Math.max(0, window.scrollY);
     const check = () => {
       raf = 0;
-      const grid = gridRef.current;
-      if (!grid) return;
-      const y = window.scrollY;
-      // Typing a phone number scrolls the page as the keyboard opens: leave the card open.
-      if (document.activeElement && document.activeElement === inputRef.current) { anchorRef.current = y; return; }
-      if (grid.getBoundingClientRect().bottom <= window.innerHeight - 24) {
-        anchorRef.current = y;
-        setCompact(false);
-        return;
-      }
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const y = Math.min(Math.max(0, window.scrollY), Math.max(0, max));
+      if (!userOpenRef.current || focusedRef.current) { anchorRef.current = y; return; }
       if (y < anchorRef.current) anchorRef.current = y;
-      else if (y - anchorRef.current > 24) { anchorRef.current = y; setCompact(true); }
+      else if (y - anchorRef.current > 40) { userOpenRef.current = false; setUserOpen(false); }
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(check); };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => { window.removeEventListener('scroll', onScroll); if (raf) cancelAnimationFrame(raf); };
+  }, [cakes.length, result]);
+
+  // The end of the list: the empty space under the last cakes, where the open
+  // card sits without covering one. Counted as reached once its top is on
+  // screen, and still when it has scrolled up past the top.
+  useEffect(() => {
+    const el = endRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(([e]) => {
+      setAtEnd(e.isIntersecting || e.boundingClientRect.top < 0);
+    }, { rootMargin: '0px 0px -60px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
   }, [cakes.length, result]);
 
   const vote = async (e) => {
@@ -330,7 +351,7 @@ function VoteBoard({ entries }) {
   return (
     <>
       <p className="hbj-howto">Tap a cake to choose it, then vote at the bottom. Tap a photo to see it bigger. One vote per person.</p>
-      <ul className="hbj-grid" ref={gridRef}>
+      <ul className="hbj-grid">
         {cakes.map((c) => {
           const isSel = c.id === selected;
           return (
@@ -348,6 +369,7 @@ function VoteBoard({ entries }) {
           );
         })}
       </ul>
+      <div className="hbj-vote-end" ref={endRef} aria-hidden="true" />
 
       <form className={`hbj-votebar${chosen ? ' is-ready' : ''}${compact ? ' is-compact' : ''}`} onSubmit={vote} noValidate>
         <div className="hbj-votebar-in">
@@ -361,7 +383,9 @@ function VoteBoard({ entries }) {
           <p className="hbj-votebar-choice">{chosen ? <>Your vote: <b>{chosen.family}</b></> : 'Choose a cake above.'}</p>
           <label className="hbj-field">
             <span>Phone or email</span>
-            <input ref={inputRef} type="text" inputMode="email" autoComplete="email" maxLength={254} value={contact} onChange={(e) => setContact(e.target.value)} />
+            <input type="text" inputMode="email" autoComplete="email" maxLength={254} value={contact}
+              onFocus={() => { focusedRef.current = true; setFocused(true); }}
+              onBlur={() => { focusedRef.current = false; setFocused(false); anchorRef.current = Math.max(0, window.scrollY); }} onChange={(e) => setContact(e.target.value)} />
             <small>Used only to keep it to one vote per person.</small>
           </label>
           {error && <p className="hbj-error" role="alert">{error}</p>}
