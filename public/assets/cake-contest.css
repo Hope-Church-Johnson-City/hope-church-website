@@ -74,10 +74,25 @@
 .hbj-cake.is-selected .hbj-cake-cta { background: var(--hope-blue); color: #fff !important; }
 .hbj-cake button:focus-visible { outline: 3px solid var(--hope-sky); outline-offset: -3px; }
 
-/* The vote form stays in reach at the bottom of a phone once a cake is chosen. */
-.hbj-votebar { position: sticky; bottom: 0; z-index: 5; margin: 0 -20px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); }
-.hbj-votebar.is-ready { background: var(--bg-page); border-top: 1px solid var(--border-hairline); box-shadow: 0 -8px 24px rgba(0,0,0,0.08); }
-.hbj-votebar-in { max-width: 620px; margin: 0 auto; }
+/* The vote form floats at the bottom of the screen as a glass card, the same
+   glass as the menu bar at the top, so it stays in reach while the cakes
+   scroll behind it. */
+.hbj-votebar { position: sticky; bottom: 0; z-index: 5; margin-top: 24px; padding: 0 0 calc(14px + env(safe-area-inset-bottom)); }
+.hbj-votebar-in {
+  max-width: 620px; margin: 0 auto; padding: 18px 20px 20px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.66);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 14px 34px rgba(0, 46, 98, 0.16), 0 2px 8px rgba(0, 46, 98, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+[data-theme="dark"] .hbj-votebar-in {
+  background: rgba(22, 27, 34, 0.62);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.hbj-votebar.is-ready .hbj-votebar-in { border-color: rgba(0, 130, 202, 0.45); }
 .hbj-votebar-choice { margin: 0 0 10px; color: var(--fg-2); font-size: 15px; }
 .hbj-votebar .hbj-field { margin-bottom: 12px; }
 .hbj-votebar .btn { width: 100%; }
