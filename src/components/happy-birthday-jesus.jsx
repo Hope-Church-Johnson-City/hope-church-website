@@ -246,12 +246,50 @@ function VoteBoard({ entries }) {
   const [error, setError] = useState('');
   const [result, setResult] = useState(null); // 'voted' | 'already'
   const closeLightbox = useCallback(() => setOpen(null), []);
+  // The vote card shrinks to a small pill while the cakes are scrolled, so the
+  // photos aren't hidden behind it, and opens again when it's tapped, when a
+  // cake is chosen, or when the list runs out.
+  const [compact, setCompact] = useState(false);
+  const gridRef = useRef(null);
+  const inputRef = useRef(null);
+  const anchorRef = useRef(0);
+  const expand = useCallback(() => {
+    anchorRef.current = window.scrollY;
+    setCompact(false);
+  }, []);
+  const choose = useCallback((id) => {
+    setSelected(id);
+    if (id) expand();
+  }, [expand]);
 
   useEffect(() => {
     try { if (localStorage.getItem(VOTED_KEY)) setResult('voted'); } catch { /* private mode */ }
   }, []);
 
   const chosen = cakes.find((c) => c.id === selected) || null;
+
+  useEffect(() => {
+    let raf = 0;
+    anchorRef.current = window.scrollY;
+    const check = () => {
+      raf = 0;
+      const grid = gridRef.current;
+      if (!grid) return;
+      const y = window.scrollY;
+      // Typing a phone number scrolls the page as the keyboard opens: leave the card open.
+      if (document.activeElement && document.activeElement === inputRef.current) { anchorRef.current = y; return; }
+      if (grid.getBoundingClientRect().bottom <= window.innerHeight - 24) {
+        anchorRef.current = y;
+        setCompact(false);
+        return;
+      }
+      if (y < anchorRef.current) anchorRef.current = y;
+      else if (y - anchorRef.current > 24) { anchorRef.current = y; setCompact(true); }
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(check); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { window.removeEventListener('scroll', onScroll); if (raf) cancelAnimationFrame(raf); };
+  }, [cakes.length, result]);
 
   const vote = async (e) => {
     e.preventDefault();
@@ -292,7 +330,7 @@ function VoteBoard({ entries }) {
   return (
     <>
       <p className="hbj-howto">Tap a cake to choose it, then vote at the bottom. Tap a photo to see it bigger. One vote per person.</p>
-      <ul className="hbj-grid">
+      <ul className="hbj-grid" ref={gridRef}>
         {cakes.map((c) => {
           const isSel = c.id === selected;
           return (
@@ -300,7 +338,7 @@ function VoteBoard({ entries }) {
               <button type="button" className="hbj-cake-photo" onClick={() => setOpen(c)} aria-label={`See the cake by ${c.family} bigger`}>
                 <img src={c.photo} alt="" loading="lazy" />
               </button>
-              <button type="button" className="hbj-cake-pick" aria-pressed={isSel} onClick={() => setSelected(isSel ? null : c.id)}>
+              <button type="button" className="hbj-cake-pick" aria-pressed={isSel} onClick={() => choose(isSel ? null : c.id)}>
                 <b>{c.family}</b>
                 <span>{c.kids}</span>
                 {c.cake && <span className="hbj-cake-name">“{c.cake}”</span>}
@@ -311,20 +349,28 @@ function VoteBoard({ entries }) {
         })}
       </ul>
 
-      <form className={`hbj-votebar${chosen ? ' is-ready' : ''}`} onSubmit={vote} noValidate>
+      <form className={`hbj-votebar${chosen ? ' is-ready' : ''}${compact ? ' is-compact' : ''}`} onSubmit={vote} noValidate>
         <div className="hbj-votebar-in">
+          <div className="hbj-votebar-pill" inert={compact ? undefined : ''}>
+            <button type="button" onClick={expand} aria-label={chosen ? `Vote for ${chosen.family}` : 'Open the vote form'}>
+              <span>Vote</span>
+              {chosen && <b>{chosen.family}</b>}
+            </button>
+          </div>
+          <div className="hbj-votebar-body" inert={compact ? '' : undefined}><div>
           <p className="hbj-votebar-choice">{chosen ? <>Your vote: <b>{chosen.family}</b></> : 'Choose a cake above.'}</p>
           <label className="hbj-field">
             <span>Phone or email</span>
-            <input type="text" inputMode="email" autoComplete="email" maxLength={254} value={contact} onChange={(e) => setContact(e.target.value)} />
+            <input ref={inputRef} type="text" inputMode="email" autoComplete="email" maxLength={254} value={contact} onChange={(e) => setContact(e.target.value)} />
             <small>Used only to keep it to one vote per person.</small>
           </label>
           {error && <p className="hbj-error" role="alert">{error}</p>}
           <button type="submit" className="btn btn-primary btn-lg" disabled={busy}>{busy ? 'Voting…' : 'Vote'}</button>
+          </div></div>
         </div>
       </form>
 
-      {open && <Lightbox entry={open} selected={open.id === selected} onChoose={setSelected} onClose={closeLightbox} />}
+      {open && <Lightbox entry={open} selected={open.id === selected} onChoose={choose} onClose={closeLightbox} />}
     </>
   );
 }
