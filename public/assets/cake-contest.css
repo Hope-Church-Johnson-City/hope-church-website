@@ -79,15 +79,15 @@
    scroll behind it. */
 .hbj-votebar { position: sticky; bottom: 0; z-index: 5; margin-top: 24px; padding: 0 0 calc(14px + env(safe-area-inset-bottom)); }
 .hbj-votebar-in {
-  /* Two rows that trade places: the pill (shown while scrolling) and the form.
+  /* Two parts that trade places: the pill (shown while scrolling) and the form.
+     They fold with max-height, not grid rows of 0fr and 1fr: Safari on iPhone
+     narrowed the card but never folded the form's row, leaving a tall column.
      The pill's radius is half its height (about 54px), not 999px, so the corners
      don't swell into an oval while it grows back into the card. */
-  display: grid; grid-template-rows: 0fr 1fr;
   width: 100%; max-width: 620px; margin: 0 auto;
   border-radius: 28px;
   transition:
     max-width 420ms cubic-bezier(.2,.8,.2,1),
-    grid-template-rows 420ms cubic-bezier(.2,.8,.2,1),
     border-radius 420ms cubic-bezier(.2,.8,.2,1),
     border-color 150ms ease;
   background: rgba(255, 255, 255, 0.66);
@@ -102,8 +102,13 @@
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 .hbj-votebar.is-ready .hbj-votebar-in { border-color: rgba(0, 130, 202, 0.45); }
-.hbj-votebar-pill, .hbj-votebar-body { min-height: 0; overflow: hidden; transition: opacity 260ms ease; }
-.hbj-votebar-pill { opacity: 0; }
+.hbj-votebar-pill, .hbj-votebar-body {
+  overflow: hidden;
+  transition: max-height 420ms cubic-bezier(.2,.8,.2,1), opacity 260ms ease;
+}
+.hbj-votebar-pill { max-height: 0; opacity: 0; }
+/* Taller than the form ever is (about 280px, more with an error showing). */
+.hbj-votebar-body { max-height: 560px; }
 .hbj-votebar-body > div { padding: 18px 20px 20px; }
 .hbj-votebar-pill button {
   display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -114,10 +119,10 @@
 .hbj-votebar-pill b { font-weight: 600; color: var(--fg-2); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 [data-theme="dark"] .hbj-votebar-pill span { color: var(--hope-sky); }
 .hbj-votebar-pill button:focus-visible { outline: 3px solid var(--hope-sky); outline-offset: -3px; border-radius: 999px; }
-.hbj-votebar.is-compact .hbj-votebar-in { grid-template-rows: 1fr 0fr; max-width: 120px; border-radius: 27px; }
+.hbj-votebar.is-compact .hbj-votebar-in { max-width: 120px; border-radius: 27px; }
 .hbj-votebar.is-compact.is-ready .hbj-votebar-in { max-width: 280px; }
-.hbj-votebar.is-compact .hbj-votebar-pill { opacity: 1; }
-.hbj-votebar.is-compact .hbj-votebar-body { opacity: 0; }
+.hbj-votebar.is-compact .hbj-votebar-pill { max-height: 64px; opacity: 1; }
+.hbj-votebar.is-compact .hbj-votebar-body { max-height: 0; opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .hbj-votebar-in, .hbj-votebar-pill, .hbj-votebar-body { transition: none; }
 }
