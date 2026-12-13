@@ -118,7 +118,8 @@ Notes:
 - If the CMS cannot be reached, each script keeps the previous generated file
   and the build continues. The `src/generated/*.json` files are committed.
 - `/this-week` reads `/api/public/app-layout` and the latest message from
-  `/api/public/media` in the browser only.
+  `/api/public/media` in the browser only. Its rows are white in
+  `podcast-prayer.css`; the dark-mode colours are in `dark-mode.css`.
 - The homepage "This week at Hope." block (`HomeThisWeek` in
   `components/homepage.jsx`, under the hero) is drawn like the app's Home
   This Week card (iOS `HomeWeek.swift`): a tinted band with the date from

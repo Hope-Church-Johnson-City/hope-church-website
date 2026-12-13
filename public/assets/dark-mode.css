@@ -790,3 +790,17 @@
 [data-theme="dark"] .hwk-day span small { color: rgba(255,255,255,0.6); }
 [data-theme="dark"] .home-week-app { border-top-color: rgba(255,255,255,0.12); }
 [data-theme="dark"] .home-week-app .app-store-btn { background: #0A0F15; border: 1px solid rgba(255,255,255,0.18); }
+
+/* /this-week page: the link rows were hard-coded white with dark text, so
+   they showed as a white list in dark mode (2026-12-13). Same surfaces as
+   the homepage This Week card. */
+[data-theme="dark"] .tw-rows { border-color: rgba(255,255,255,0.1); }
+[data-theme="dark"] .tw-rows li + li { border-top-color: rgba(255,255,255,0.08); }
+[data-theme="dark"] .tw-row { background: var(--bg-muted); color: #fff; }
+[data-theme="dark"] .tw-row:hover { background: #222C3A; }
+[data-theme="dark"] .tw-icon { background: rgba(0,130,202,0.22); }
+[data-theme="dark"] .tw-latest h2 { color: #fff; }
+[data-theme="dark"] .tw-latest:hover h2 { color: #4DB3EA; }
+[data-theme="dark"] .tw-row.tw-notice { background: rgba(245,158,11,0.12); }
+[data-theme="dark"] .tw-row.tw-notice:hover { background: rgba(245,158,11,0.18); }
+[data-theme="dark"] .tw-row.tw-notice .tw-title { color: #FCD9A8; }
