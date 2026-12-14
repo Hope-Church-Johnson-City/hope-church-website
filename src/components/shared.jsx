@@ -73,32 +73,8 @@ function AnnouncementBar({ text, link, onDismiss, visible }) {
   );
 }
 
-// ---------- Theme Toggle ----------
-// Cycles Auto -> Light -> Dark -> Auto.
-// In Auto, theme is resolved from: OS preference (prefers-color-scheme),
-// falling back to local clock (dark 7pm–7am) when no preference is exposed.
-function systemAutoTheme() {
-  try {
-    if (window.matchMedia) {
-      if (window.matchMedia('(prefers-color-scheme: dark)').matches)  return 'dark';
-      if (window.matchMedia('(prefers-color-scheme: light)').matches) return 'light';
-    }
-  } catch (e) {}
-  return null;
-}
-function resolveAutoTheme() {
-  const sys = systemAutoTheme();
-  if (sys) return sys;
-  const h = new Date().getHours();
-  return (h >= 19 || h < 7) ? 'dark' : 'light';
-}
-function applyTheme(mode) {
-  const resolved = mode === 'auto' ? resolveAutoTheme() : mode;
-  document.documentElement.dataset.theme = resolved;
-}
-
 // Hook: read the current resolved theme from <html data-theme>, and re-read it
-// whenever it changes (theme toggle, OS toggle, or anything else mutating the attr).
+// whenever it changes (the device switching light/dark while the page is open).
 function useResolvedTheme() {
   // 'light' to start, as in the pre-rendered HTML; the effect reads the real one.
   const [theme, setTheme] = useState('light');
@@ -111,161 +87,6 @@ function useResolvedTheme() {
     return () => obs.disconnect();
   }, []);
   return theme;
-}
-
-function ThemeToggle() {
-  // 'auto' | 'light' | 'dark'
-  // Initial mode comes from localStorage; the inline head script already set <html data-theme>
-  // by checking URL param > saved > system > clock, so we DON'T re-apply on first mount.
-  const [mode, setMode] = useState(() => {
-    try {
-      const v = localStorage.getItem('hope_theme');
-      return (v === 'light' || v === 'dark') ? v : 'auto';
-    } catch { return 'auto'; }
-  });
-  const isFirstRun = React.useRef(true);
-
-  // Re-resolve auto whenever the system preference flips, and once a minute
-  // so a tab left open through dusk catches up if the OS gives no preference.
-  useEffect(() => {
-    // Skip applying on the very first render — the inline head script
-    // already resolved the right theme (and may have honored ?theme= URL override).
-    if (!isFirstRun.current) {
-      applyTheme(mode);
-    }
-    isFirstRun.current = false;
-
-    if (mode !== 'auto') return;
-    let mq = null, onChange = null;
-    try {
-      mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
-      onChange = () => applyTheme('auto');
-      if (mq && mq.addEventListener) mq.addEventListener('change', onChange);
-      else if (mq && mq.addListener) mq.addListener(onChange);
-    } catch (e) {}
-    const id = setInterval(() => applyTheme('auto'), 60_000);
-    return () => {
-      clearInterval(id);
-      if (mq && onChange) {
-        if (mq.removeEventListener) mq.removeEventListener('change', onChange);
-        else if (mq.removeListener) mq.removeListener(onChange);
-      }
-    };
-  }, [mode]);
-
-  const cycle = () => {
-    const next = mode === 'auto' ? 'light' : mode === 'light' ? 'dark' : 'auto';
-    setMode(next);
-    try {
-      if (next === 'auto') localStorage.removeItem('hope_theme');
-      else localStorage.setItem('hope_theme', next);
-    } catch {}
-  };
-
-  // The pre-rendered HTML has no saved preference, OS setting or clock to go
-  // on, so the first render in the browser draws the same fixed Auto / sun
-  // that the build did (anything else is a hydration mismatch), and the real
-  // state shows right after mount.
-  const [hydrated, setHydrated] = useState(false);
-  useEffect(() => setHydrated(true), []);
-  const shown = hydrated ? mode : 'auto';
-  const label = shown === 'auto' ? 'Auto' : shown === 'light' ? 'Light' : 'Dark';
-  const resolved = !hydrated ? 'light' : shown === 'auto' ? resolveAutoTheme() : shown;
-  const title = shown === 'auto'
-    ? `Theme: Auto (currently ${resolved}). Click for Light.`
-    : shown === 'light' ? 'Theme: Light. Click for Dark.'
-    : 'Theme: Dark. Click for Auto.';
-
-  return (
-    <button
-      type="button"
-      className="theme-toggle"
-      onClick={cycle}
-      title={title}
-      aria-label={title}
-    >
-      <span className="theme-toggle-icon" aria-hidden="true">
-        {resolved === 'dark' ? (
-          // moon
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
-          </svg>
-        ) : (
-          // sun
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="12" r="4"/>
-            <line x1="12" y1="2"  x2="12" y2="4"/>
-            <line x1="12" y1="20" x2="12" y2="22"/>
-            <line x1="2"  y1="12" x2="4"  y2="12"/>
-            <line x1="20" y1="12" x2="22" y2="12"/>
-            <line x1="4.9" y1="4.9"  x2="6.3" y2="6.3"/>
-            <line x1="17.7" y1="17.7" x2="19.1" y2="19.1"/>
-            <line x1="4.9" y1="19.1" x2="6.3" y2="17.7"/>
-            <line x1="17.7" y1="6.3"  x2="19.1" y2="4.9"/>
-          </svg>
-        )}
-      </span>
-      <span className="theme-toggle-label">{label}</span>
-    </button>
-  );
-}
-
-// ---------- Simple Theme Toggle (light/dark only, no Auto) ----------
-// UNUSED. Kept only so the change back to ThemeToggle is a one-line revert.
-//
-// Why it was retired: with no Auto position, the first click wrote 'light' or
-// 'dark' to hope_theme and there was no way to remove it again, so the site
-// stopped following the device from that click onward -- permanently, and
-// invisibly, since the button gives no hint that it is making a lasting choice.
-// ThemeToggle's third position removes the key and hands the decision back.
-// Same markup/classes as ThemeToggle (below) so it inherits its styling
-// with no new CSS, just a simplified 2-state flip instead of the
-// Auto -> Light -> Dark -> Auto cycle. Uses the same 'hope_theme'
-// localStorage key and <html data-theme> attribute as the existing
-// bootstrap script and useResolvedTheme, so it stays in sync with
-// anything else reading theme state. ThemeToggle itself is left
-// untouched below in case anything else still uses it.
-function SimpleThemeToggle() {
-  const theme = useResolvedTheme();
-  const isDark = theme === 'dark';
-  const flip = () => {
-    const next = isDark ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem('hope_theme', next); } catch {}
-  };
-  const title = isDark ? 'Theme: Dark. Click for Light.' : 'Theme: Light. Click for Dark.';
-  return (
-    <button
-      type="button"
-      className="theme-toggle"
-      onClick={flip}
-      title={title}
-      aria-label={title}
-    >
-      <span className="theme-toggle-icon" aria-hidden="true">
-        {isDark ? (
-          // moon
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
-          </svg>
-        ) : (
-          // sun
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="12" r="4"/>
-            <line x1="12" y1="2"  x2="12" y2="4"/>
-            <line x1="12" y1="20" x2="12" y2="22"/>
-            <line x1="2"  y1="12" x2="4"  y2="12"/>
-            <line x1="20" y1="12" x2="22" y2="12"/>
-            <line x1="4.9" y1="4.9"  x2="6.3" y2="6.3"/>
-            <line x1="17.7" y1="17.7" x2="19.1" y2="19.1"/>
-            <line x1="4.9" y1="19.1" x2="6.3" y2="17.7"/>
-            <line x1="17.7" y1="6.3"  x2="19.1" y2="4.9"/>
-          </svg>
-        )}
-      </span>
-      <span className="theme-toggle-label">{isDark ? 'Dark' : 'Light'}</span>
-    </button>
-  );
 }
 
 // ---------- Site Header ----------
@@ -336,8 +157,6 @@ function SiteHeader({ onNav, current, dark = false }) {
         </a>
         <MegaNav links={links} current={current} onNav={(id) => { setMenuOpen(false); onNav(id); }}/>
         <div className="site-cta">
-          {/* Moved here from the Sundays strip, which was removed (2026-11-27). */}
-          <ThemeToggle/>
           <Button variant="primary" size="sm" onClick={()=>onNav('visit')}>Plan Your Visit</Button>
         </div>
         <button
@@ -362,7 +181,6 @@ function SiteHeader({ onNav, current, dark = false }) {
           <Button variant="primary" size="lg" onClick={()=>go('visit')} iconRight="arrow">Plan Your Visit</Button>
         </div>
         <div className="mobile-menu-foot">
-          <div className="mobile-menu-foot-theme"><ThemeToggle/></div>
           <div className="mobile-menu-foot-label">Sundays</div>
           <div className="mobile-menu-foot-times">
             {st.first.replace('am','')} · {st.second.replace('am','')} · {fourthLive ? <>{st.third.replace('am','')} · {st.fourth}</> : st.third}
@@ -572,6 +390,6 @@ function Footer({ onNav }) {
 
 export {
   Icon, Button, AnnouncementBar, SiteHeader, SectionHeader,
-  MissionBar, ServiceTimes, NewHereBlock, Footer, ThemeToggle, useResolvedTheme,
+  MissionBar, ServiceTimes, NewHereBlock, Footer, useResolvedTheme,
   PageHeader,
 };

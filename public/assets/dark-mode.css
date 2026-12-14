@@ -318,43 +318,6 @@
 [data-theme="dark"] .announce-bar { background: #061226; }
 
 /* =========================================================
-   THEME TOGGLE BUTTON (in the header pill and the phone menu's foot)
-   ========================================================= */
-.theme-toggle {
-  display: inline-flex; align-items: center; gap: 6px;
-  background: transparent;
-  border: 1px solid rgba(255,255,255,0.12);
-  color: rgba(255,255,255,0.72);
-  font: inherit; font-size: 11px; font-weight: 700;
-  letter-spacing: 0.08em; text-transform: uppercase;
-  cursor: pointer;
-  padding: 5px 10px 5px 8px;
-  border-radius: 999px;
-  transition: color 140ms ease, background 140ms ease, border-color 140ms ease;
-  line-height: 1;
-}
-.theme-toggle:hover {
-  color: #fff;
-  background: rgba(255,255,255,0.06);
-  border-color: rgba(255,255,255,0.22);
-}
-.theme-toggle:focus-visible {
-  outline: 2px solid var(--hope-sky);
-  outline-offset: 2px;
-}
-.theme-toggle-icon {
-  width: 14px; height: 14px;
-  display: inline-flex;
-}
-.theme-toggle-label {
-  font-variant-numeric: tabular-nums;
-}
-@media (max-width: 720px) {
-  .theme-toggle-label { display: none; }
-  .theme-toggle { padding: 5px 8px; }
-}
-
-/* =========================================================
    MINISTRY PAGES — full dark-mode sweep
    Every ministry CSS file hardcodes `background: #fff` and
    `background: var(--ink-050)` on its own sections and cards.

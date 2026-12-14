@@ -283,18 +283,19 @@ them.
 
 ## Theme
 
-Light or dark, in this order: `?theme=` URL parameter, saved preference, OS
-setting, local clock (dark 7 p.m. to 7 a.m.). An inline script in `index.html`
-applies it before first paint.
+The site follows the device's light/dark setting. There is no switch (the
+header one was removed on 2026-12-13). Order: `?theme=` URL parameter (used by
+embeds), device setting, then the local clock (dark 7 p.m. to 7 a.m.) only when
+the device gives no setting. An inline script in `index.html` applies it before
+first paint, follows the device if it changes while the page is open, and
+clears the old saved choice (`hope_theme`) the switch used to write.
 
-The pre-rendered HTML cannot know any of those, so the light/dark switch
-(`ThemeToggle` in `components/shared.jsx`) is built as "Auto" with the sun, and
-its first render in the browser draws exactly that too; the real setting
-appears right after. Anything else that depends on the visitor (saved
-settings, the clock, the window, live data) follows the same rule: render what
-the build rendered, then change it in a `useEffect`. A difference on that
-first render is a hydration mismatch (React errors #418 and #423), and React
-then throws the pre-rendered page away and draws it again.
+The pre-rendered HTML cannot know the visitor's setting, so anything that
+depends on the visitor (the theme, saved settings, the clock, the window, live
+data) renders what the build rendered first, then changes in a `useEffect`
+(`useResolvedTheme` in `components/shared.jsx` does this for the theme). A
+difference on that first render is a hydration mismatch (React errors #418
+and #423), and React then throws the pre-rendered page away and draws it again.
 
 ## Other folders
 

@@ -89,29 +89,21 @@
        menus (src/components/megaNav.jsx). After motion.css. -->
   <link rel="stylesheet" href="/assets/mega-nav.css"/>
 
-  <!-- Theme detection — runs BEFORE React so there's no flash of light mode.
+  <!-- Theme detection: runs BEFORE React so there's no flash of light mode.
+       The site follows the device's light/dark setting; there is no switch.
        Resolution order:
-         1. ?theme= URL param (light|dark)
-         2. Explicit saved preference (light|dark)
-         3. OS system preference (prefers-color-scheme)
-         4. Local clock fallback — dark from 7:00pm through 6:59am
-       Also keeps the theme in sync if the OS preference changes while open. -->
+         1. ?theme= URL param (light|dark), used by embeds
+         2. Device setting (prefers-color-scheme)
+         3. Local clock fallback, dark from 7:00pm through 6:59am, only when
+            the device gives no setting
+       Keeps following the device if it changes while the page is open. -->
   <script>
     (function () {
-      // One-time reset back to Auto.
-      //
-      // For a while the toggle had no Auto position: the first click saved
-      // 'light' or 'dark' and nothing could ever remove it, so anyone who
-      // pressed it once stopped following their device from then on -- with no
-      // way back and no sign that a lasting choice had been made. Auto is the
-      // toggle's first position again, but a saved value still wins over the
-      // system preference (correctly), so those visitors would stay stuck.
-      // This clears the key once, and once only: bump the marker to do it again.
+      // The old header switch saved a choice under 'hope_theme' that beat the
+      // device setting. It is ignored now; clear it so it never comes back.
       try {
-        if (localStorage.getItem('hope_theme_auto_reset') !== '1') {
-          localStorage.removeItem('hope_theme');
-          localStorage.setItem('hope_theme_auto_reset', '1');
-        }
+        localStorage.removeItem('hope_theme');
+        localStorage.removeItem('hope_theme_auto_reset');
       } catch (e) {}
 
       function clockTheme() {
@@ -135,25 +127,19 @@
         return null;
       }
       function resolveTheme() {
-        var u = urlTheme();
-        if (u) return u;
-        try {
-          var saved = localStorage.getItem('hope_theme'); // 'light' | 'dark' (auto removes key)
-          if (saved === 'light' || saved === 'dark') return saved;
-        } catch (e) {}
-        return systemTheme() || clockTheme();
+        return urlTheme() || systemTheme() || clockTheme();
       }
       function applyResolved() {
         document.documentElement.dataset.theme = resolveTheme();
       }
       applyResolved();
-      // Live-follow the OS toggle while the tab is open (matters only in Auto
-      // mode — a saved value still wins inside resolveTheme).
       try {
         var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
         if (mq && mq.addEventListener) mq.addEventListener('change', applyResolved);
         else if (mq && mq.addListener) mq.addListener(applyResolved);
       } catch (e) {}
+      // With no device setting, a tab left open through dusk catches up.
+      if (!systemTheme()) setInterval(applyResolved, 60000);
     })();
   </script>
 
