@@ -90,6 +90,26 @@
       "destination": "https://hope-media.cowens-09f.workers.dev/stream/:path*"
     },
     {
+      "source": "/remote",
+      "has": [
+        {
+          "type": "host",
+          "value": "screens.hopejc.org"
+        }
+      ],
+      "destination": "https://hope-media.cowens-09f.workers.dev/remote"
+    },
+    {
+      "source": "/remote/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "screens.hopejc.org"
+        }
+      ],
+      "destination": "https://hope-media.cowens-09f.workers.dev/remote/:path*"
+    },
+    {
       "source": "/events/img/:path*",
       "destination": "https://hope-media.cowens-09f.workers.dev/events/img/:path*"
     },
@@ -192,6 +212,17 @@
         }
       ],
       "destination": "/stream",
+      "permanent": false
+    },
+    {
+      "source": "/((?!remote|\\.well-known).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "screens.hopejc.org"
+        }
+      ],
+      "destination": "/remote",
       "permanent": false
     },
     {

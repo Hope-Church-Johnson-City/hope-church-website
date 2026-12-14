@@ -308,6 +308,9 @@ and #423), and React then throws the pre-rendered page away and draws it again.
   `transmit.hopejc.org` is the livestream volunteers' page: only `/stream` and
   `/stream/*` go to the Worker, and every other path redirects to `/stream`
   (the Worker's volunteer sign-in, docs/cms/TRANSMIT.md in the automation repo).
+  `screens.hopejc.org` is the Screens phone remote: only `/remote` and
+  `/remote/*` go to the Worker, and every other path redirects to `/remote`
+  (Shepherd admins sign in there; docs/cms/SCREENS.md in the automation repo).
 
 ## App links
 
