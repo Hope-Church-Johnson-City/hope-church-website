@@ -239,8 +239,17 @@ pages (`shepherd.hopejc.org/forms/{slug}`). Which address each opens comes from
 the CMS (dashboard.hopejc.org/forms, `GET /api/public/forms`), baked in by
 `scripts/gen-forms.mjs` and fetched again on load by `src/forms.jsx`, which
 looks each form up by key (`useFormUrl`, `FormLink`, `FormEmbed`). Shepherd
-refuses to be framed, so `FormEmbed` shows a card with a button for a Shepherd
-form and an iframe only for a Church Center one. Submissions go to Shepherd,
+(0.381+) lets only hopejc.org and www.hopejc.org frame its
+`/forms/{slug}/embed` page, so `FormEmbed` frames a Shepherd form there, sized
+by the height messages the frame sends (only from `https://shepherd.hopejc.org`
+and only from that frame; `src/form-embed.js`), with a thank-you line once it
+is sent (scrolled into view) and a new-tab link under it. No `sandbox` on the
+frame, like Shepherd's own snippet: it would silently break a new tab, a
+confirm box, a redirect or a payment, and would not guard what people type.
+A frame that sends no height within 12 seconds, while nobody is typing in it,
+gives way to the card. The built page, a browser without scripts, localhost
+and Vercel previews show a card with a button instead.
+Church Center forms are framed as before. Submissions go to Shepherd,
 not to this site. Giving is still Church Center. More in hope-church-automation
 `docs/cms/FORMS.md`.
 

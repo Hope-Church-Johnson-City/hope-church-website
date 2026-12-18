@@ -2660,8 +2660,30 @@ a.hwk-row:hover .hwk-trail { color: var(--hwk-blue); }
   border-color: var(--border-1);
 }
 
-/* A Shepherd form, which can't be framed: a card with a button that opens it
-   (FormEmbed in src/forms.jsx). Sits where the framed form used to. */
+/* A Shepherd form framed through its /embed page (FormEmbed in src/forms.jsx).
+   Its height follows what the form reports (no transition: it would show an
+   inner scrollbar on classic-scrollbar systems while growing). */
+.form-embed-frame {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+}
+/* Scrolled to on "sent": clear of the sticky header. */
+.form-embed-wrap { scroll-margin-top: calc(var(--header-h, 88px) + 24px); }
+.form-embed-thanks {
+  margin: 4px 4px 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(18, 122, 58, 0.08);
+  color: #127A3A;
+  font-weight: 600;
+}
+@media (max-width: 720px) { .form-embed-frame { border-radius: 0; } }
+
+/* A Shepherd form before the page's script runs, or off hopejc.org: a card
+   with a button that opens it (FormEmbed in src/forms.jsx). */
 .form-link-card {
   align-self: start;
   background: #fff;
