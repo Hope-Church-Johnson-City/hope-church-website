@@ -4,7 +4,8 @@ import { Icon, Button, SectionHeader, NewHereBlock, ServiceTimes } from './share
 import { GenerationsHomeBlock } from './generations.jsx';
 import { HopeCmsEmbed, HopeCalendarEmbed } from './embeds.jsx';
 import { useServiceTimes, useFourthServiceLive } from '../serviceTimes.jsx';
-import { useLiveStream } from '../liveStream.jsx';
+import { useLiveStream, useWatchingCount } from '../liveStream.jsx';
+import { playerUrl } from '../liveWatch.js';
 import { watchInView } from '../motion.js';
 import { useThisWeek, thisWeekRows, thisWeekIcon, thisWeekDate, isChristmasTree, ChristmasTree, THIS_WEEK_NOTICE, isEventRow, splitEventTitle, thisWeekTileColor, eventStatus, useChurchNow } from '../thisWeek.jsx';
 // Hope Church — 3 homepage hero variations + supporting blocks
@@ -18,6 +19,7 @@ function HeroA({ onVisit, onWatch }) {
   // While a service is live on YouTube the hero makes room for the player;
   // the rest of the time it is exactly as before.
   const live = useLiveStream();
+  const playerRef = useWatchingCount(live);
   return (
     <section className={'hero-a' + (live ? ' hero-a--live' : '')} data-screen-label="Hero A">
       <div className="hero-a-media">
@@ -47,7 +49,8 @@ function HeroA({ onVisit, onWatch }) {
             <div className="hero-a-player-frame">
               {live.embedUrl
                 ? <iframe
-                    src={live.embedUrl}
+                    ref={playerRef}
+                    src={playerUrl(live.embedUrl)}
                     title={`${live.title} — live`}
                     allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
                     allowFullScreen

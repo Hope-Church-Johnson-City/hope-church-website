@@ -1,9 +1,11 @@
 import React from 'react';
+import { countWatching } from './liveWatch.js';
 
 /* Hope Church — "are we live right now?"
 
    The CMS answers at media.hopejc.org/api/public/live from the Transmit
-   encoder: live only while a real (not test) broadcast is on YouTube. The
+   encoder: live only while a real (not test) broadcast is on YouTube and
+   public there, never an unlisted or private one. The
    homepage swaps its "Watch live" button for the player while that is true
    and goes back on its own when the broadcast ends.
 
@@ -13,10 +15,11 @@ import React from 'react';
 
    QA: ?previewLive=1 shows the live layout with a placeholder player;
    ?previewLive=VIDEOID plays that YouTube video; ?previewLive=off clears it. */
-const { useState, useEffect } = React;
+const { useState, useEffect, useRef } = React;
 
 const CMS_ORIGIN = (import.meta.env && import.meta.env.VITE_CMS_ORIGIN) || 'https://media.hopejc.org';
 const LIVE_URL = `${CMS_ORIGIN}/api/public/live`;
+const WATCHING_URL = `${LIVE_URL}/watching`;
 const CHECK_MS = 60e3;
 
 function previewState() {
@@ -29,6 +32,7 @@ function previewState() {
     const id = /^[A-Za-z0-9_-]{11}$/.test(v) ? v : null;
     return {
       live: true,
+      preview: true,
       title: 'Sunday Worship (preview)',
       embedUrl: id ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&playsinline=1&rel=0` : null,
       watchUrl: id ? `https://www.youtube.com/watch?v=${id}` : 'https://www.youtube.com/@hopechurchjohnsoncity/live',
@@ -65,4 +69,16 @@ export function useLiveStream() {
     return () => { stopped = true; clearInterval(timer); document.removeEventListener('visibilitychange', onVisible); };
   }, []);
   return state && state.live ? state : null;
+}
+
+// A ref for the player's iframe: while it plays, this page counts as one
+// website viewer on the booth board (see liveWatch.js). Previews never count.
+export function useWatchingCount(live) {
+  const ref = useRef(null);
+  const embedUrl = live && !live.preview ? live.embedUrl : null;
+  useEffect(() => {
+    if (!embedUrl || !ref.current) return undefined;
+    return countWatching(ref.current, WATCHING_URL);
+  }, [embedUrl]);
+  return ref;
 }

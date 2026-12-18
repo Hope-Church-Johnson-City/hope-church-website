@@ -164,12 +164,16 @@ Notes:
   card is full width with 16px gutters. Shared helpers are in
   `src/thisWeek.jsx`. `?previewThisWeek=empty` shows the empty state.
 - The homepage hero checks `/api/public/live` in the browser once a minute
-  (`src/liveStream.jsx`). While a Transmit broadcast is live on YouTube (never
-  a private test) it shows the YouTube player beside the headline and an "Open
+  (`src/liveStream.jsx`). While a Transmit broadcast is live and public on
+  YouTube (never a private test or an unlisted one) it shows the YouTube player beside the headline and an "Open
   on YouTube" button; otherwise it is the normal hero. Nothing about it is
   baked in at build time, and a failed check counts as not live. Add
   `?previewLive=1` (placeholder player) or `?previewLive=<YouTube video id>`
-  to preview it, and `?previewLive=off` to clear it.
+  to preview it, and `?previewLive=off` to clear it. While the player is
+  playing, the page posts to `/api/public/live/watching` every 30 seconds
+  (`src/liveWatch.js`) so the booth board can show who is watching on the
+  website: a random id per page load, no cookie, nothing stored, and
+  previews are not counted.
 - Sermon pages (`/sermons/<branch>/...`) and the CMS hosts (`media.`,
   `dashboard.`, `calendar.`, `analytics.hopejc.org`) are proxied to the Worker
   by `vercel.json` rewrites, so they are never stale. Sermon pages carry the
